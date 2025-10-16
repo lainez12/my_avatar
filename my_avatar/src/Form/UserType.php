@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 
 class UserType extends AbstractType
 {
@@ -23,10 +24,15 @@ class UserType extends AbstractType
             ->add('discord', TextType::class, ['required' => false])
             ->add('rib', TextType::class, ['required' => false])
             ->add('num_ss', TextType::class, ['required' => false])
-             ->add('mdpHash', PasswordType::class, [
-        'label' => 'Mot de passe',
-        'mapped' => true,
-        ]);
+            ->add('password', PasswordType::class, [
+                'label' => 'Mot de passe',
+                'mapped' => true,
+            ]);
+//            ->add('image', FileType::class, [
+//                'label' => 'Photo de profil',
+//                'mapped' => false,
+//                'required' => false,
+//            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
