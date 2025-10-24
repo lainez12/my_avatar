@@ -1,0 +1,19 @@
+image: alpine:latest
+
+deploy_prod:
+  stage: deploy
+  only:
+    - prod
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache sshpass openssh rsync
+  script:
+    # Copia carpetas importantes con scp (usa -r para copiar directorios)
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/src lainezw@162.38.222.93:~/public_html/my-avatar/
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/public lainezw@162.38.222.93:~/public_html/my-avatar/
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 ./my_avatar/composer.json lainezw@162.38.222.93:~/public_html/my-avatar/
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 ./my_avatar/composer.lock lainezw@162.38.222.93:~/public_html/my-avatar/
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/config lainezw@162.38.222.93:~/public_html/my-avatar/
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/templates lainezw@162.38.222.93:~/public_html/my-avatar/
+    # Ejecuta composer install en el servidor
+    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" ssh lainezw@162.38.222.93 -p 6666 "cd ~/public_html/my-avatar && composer install --no-interaction --optimize-autoloader"
