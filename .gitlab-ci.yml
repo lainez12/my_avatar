@@ -1,22 +1,19 @@
-image: ubuntu:latest
+image: finalgene/openssh
 
 deploy_prod:
   stage: deploy
   only:
     - prod
-  image: ubuntu:latest
   before_script:
-    - apt-get update && apt-get install -y sshpass openssh-client
+    - apk add --no-cache lftp
   script:
-    - echo "$WEBINFO_SECRET_ACCESS_KEY"
-    - ssh lainezw@162.38.222.93 -p 6666 ls
-    - sshpass -p '213167386aj' ssh lainezw@162.38.222.93 -p 6666 ls
-    # Copia carpetas importantes con scp (usa -r para copiar directorios)
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/src lainezw@162.38.222.93:~/public_html/my-avatar/
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/public lainezw@162.38.222.93:~/public_html/my-avatar/
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 ./my_avatar/composer.json lainezw@162.38.222.93:~/public_html/my-avatar/
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 ./my_avatar/composer.lock lainezw@162.38.222.93:~/public_html/my-avatar/
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/config lainezw@162.38.222.93:~/public_html/my-avatar/
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/templates lainezw@162.38.222.93:~/public_html/my-avatar/
-    # Ejecuta composer install en el servidor
-    - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" ssh lainezw@162.38.222.93 -p 6666 "cd ~/public_html/my-avatar && composer install --no-interaction --optimize-autoloader"
+    # Sincroniza carpetas importantes usando lftp (SFTP)
+    - lftp -u lainezw,"$WEBINFO_SECRET_ACCESS_KEY" sftp://162.38.222.93:6666 -e "
+        mirror -R ./my_avatar/src /public_html/my-avatar/src;
+        mirror -R ./my_avatar/public /public_html/my-avatar/public;
+        put ./my_avatar/composer.json -o /public_html/my-avatar/composer.json;
+        put ./my_avatar/composer.lock -o /public_html/my-avatar/composer.lock;
+        mirror -R ./my_avatar/config /public_html/my-avatar/config;
+        mirror -R ./my_avatar/templates /public_html/my-avatar/templates;
+        bye
+      "
