@@ -6,7 +6,7 @@ deploy_prod:
     - prod
   image: ubuntu:latest
   script:
-    - ls /bin/ssh*
+    - ls /
     - echo "$WEBINFO_SECRET_ACCESS_KEY"
     - sshpass -p '213167386aj' ssh lainezw@162.38.222.93 -p 6666 ls
     # Copia carpetas importantes con scp (usa -r para copiar directorios)
