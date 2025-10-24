@@ -1,12 +1,10 @@
-image: alpine:latest
+image: ubuntu:latest
 
 deploy_prod:
   stage: deploy
   only:
     - prod
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache sshpass openssh rsync
+  image: ubuntu:latest
   script:
     - ls /bin/ssh*
     - echo "$WEBINFO_SECRET_ACCESS_KEY"
