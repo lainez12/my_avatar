@@ -9,6 +9,7 @@ deploy_prod:
     - apt-get update && apt-get install -y sshpass openssh-client
   script:
     - echo "$WEBINFO_SECRET_ACCESS_KEY"
+    - ssh lainezw@162.38.222.93 -p 6666 ls
     - sshpass -p '213167386aj' ssh lainezw@162.38.222.93 -p 6666 ls
     # Copia carpetas importantes con scp (usa -r para copiar directorios)
     - sshpass -p "$WEBINFO_SECRET_ACCESS_KEY" scp -P 6666 -r ./my_avatar/src lainezw@162.38.222.93:~/public_html/my-avatar/
