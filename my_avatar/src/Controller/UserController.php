@@ -131,4 +131,76 @@ class UserController extends AbstractController
 
         return $this->redirectToRoute('app_home');
     }
+
+    #[Route('/user/edit', name: 'user_edit')]
+    public function edit(
+        Request $request,
+        EntityManagerInterface $em,
+        UserPasswordHasherInterface $passwordHasher,
+        UserRepository $userRepository
+    ): Response {
+        $session = $request->getSession();
+        $userId = $session->get('user_id');
+        $user = $userRepository->find($userId);
+        $form = $this->createForm(UserType::class, $user);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Vérifier si l'email existe déjà (hors utilisateur actuel)
+            $existingUser = $em->getRepository(User::class)->findOneBy(['email' => $user->getEmail()]);
+            if ($existingUser && $existingUser->getId() !== $user->getId()) {
+                $this->addFlash('danger', 'Cet email est déjà utilisé.');
+                return $this->redirectToRoute('user_edit');
+            }
+            $hashedPassword = $passwordHasher->hashPassword($user, $form->get('password')->getData());
+            if(!$hashedPassword == $user->getPassword())
+            {
+                $this->addFlash('danger', 'Le mot de passe est incorrect.');
+                return $this->redirectToRoute('user_edit');
+            }
+
+            // Récupérer les nouveaux mots de passe
+            $newPassword = $request->request->get('new_password');
+            $confirmPassword = $request->request->get('confirm_password');
+
+            if ($newPassword || $confirmPassword) {
+                if (empty($newPassword) || empty($confirmPassword)) {
+                    $this->addFlash('danger', 'Veuillez remplir les deux champs de mot de passe.');
+                    return $this->redirectToRoute('user_edit');
+                }
+                if ($newPassword !== $confirmPassword) {
+                    $this->addFlash('danger', 'Les mots de passe ne correspondent pas.');
+                    return $this->redirectToRoute('user_edit');
+                }
+                // Mettre à jour le mot de passe
+                $hashedPassword = $passwordHasher->hashPassword($user, $newPassword);
+                $user->setPassword($hashedPassword);
+            }
+
+            // Gestion de l'image de profil
+            $imageFile = $form->get('nom_photo_de_profil')->getData();
+            if ($imageFile) {
+                $newFilename = uniqid() . '.' . $imageFile->guessExtension();
+                try {
+                    $imageFile->move(
+                        $this->getParameter('uploads_directory'),
+                        $newFilename
+                    );
+                    $user->setNomPhotoDeProfil($newFilename);
+                } catch (FileException $e) {
+                    $this->addFlash('danger', 'Erreur lors de l\'upload de la photo de profil.');
+                }
+            }
+
+            $em->flush();
+
+            $this->addFlash('success', 'Profil mis à jour !');
+            return $this->redirectToRoute('app_home'); // ou vers la page profil
+        }
+        return $this->render('user/edit.html.twig', [
+            'form' => $form->createView(),
+            'user' => $user, // Ajout de l'utilisateur connecté au template
+        ]);
+    }
 }

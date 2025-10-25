@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le profil{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-center align-items-center min-vh-100 bg-blue">
+    <div class="form-card">
+        <h1>Modifier le profil</h1>
+        {{ form_start(form) }}
+            {% for child in form %}
+                {% if child.vars.name != '_token' %}
+                    <div class="mb-3">
+                        {{ form_label(child, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {% if child.vars.name == 'password' %}
+                            {{ form_widget(child, {'attr': {'class': 'form-control', 'value': ''}}) }}
+                        {% else %}
+                            {{ form_widget(child, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'value': attribute(user, child.vars.name) is defined ? attribute(user, child.vars.name) : ''
+                                }
+                            }) }}
+                        {% endif %}
+                        {{ form_errors(child, {'attr': {'class': 'text-danger'}}) }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="mb-3">
+                <label for="new_password" class="form-label fw-bold">Nouveau mot de passe</label>
+                <input type="password" id="new_password" name="new_password" class="form-control" autocomplete="new-password" />
+            </div>
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label fw-bold">Confirmer le mot de passe</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Mettre à jour</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
