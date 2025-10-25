@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le profil{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-center align-items-center min-vh-100 bg-blue">
+    <div class="form-card">
+        <h1>Modifier le profil</h1>
+        {% set defaultImage = 'img/utilisateur/uploads/68f0c160ef8a9.png' %}
+        {% if user.nomPhotoDeProfil %}
+            <img src="{{ asset('img/utilisateur/uploads/' ~ user.nomPhotoDeProfil) }}" alt="Photo de profil de {{ user.email }}" style="width:130px;height:130px;border-radius:50%;margin-bottom:20px;">
+        {% else %}
+            <img src="{{ asset(defaultImage) }}" alt="Photo de profil par défaut" style="width:130px;height:130px;border-radius:50%;margin-bottom:20px;">
+        {% endif %}
+        <h2>{{ user.email }}</h2>
+        <hr>
+        {{ form_start(form) }}
+            {% for child in form %}
+                {% if child.vars.name != '_token' and child.vars.name != 'current_password' and child.vars.name != 'new_password' and child.vars.name != 'confirm_new_password' %}
+                    <div class="mb-3">
+                        {{ form_label(child, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(child, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(child, {'attr': {'class': 'text-danger'}}) }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="mb-3">
+                {{ form_row(form.current_password, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_row(form.new_password, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <div class="mb-3">
+                {{ form_row(form.confirm_new_password, {'attr': {'class': 'form-control'}}) }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Mettre à jour</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

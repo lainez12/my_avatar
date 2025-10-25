@@ -31,6 +31,21 @@ class UserType extends AbstractType
                 'label' => 'Photo de profil',
                 'mapped' => false, // On gère le fichier manuellement
                 'required' => false,
+            ])
+            ->add('current_password', PasswordType::class, [
+                'label' => 'Mot de passe actuel',
+                'mapped' => false,
+                'required' => false,
+            ])
+            ->add('new_password', PasswordType::class, [
+                'label' => 'Nouveau mot de passe',
+                'mapped' => false,
+                'required' => false,
+            ])
+            ->add('confirm_new_password', PasswordType::class, [
+                'label' => 'Confirmer le nouveau mot de passe',
+                'mapped' => false,
+                'required' => false,
             ]);
     }
 
