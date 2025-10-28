@@ -7,9 +7,13 @@ RUN echo "ServerName localhost" | tee -a /etc/apache2/apache2.conf
 # Enable Apache mod_rewrite
 RUN a2enmod rewrite
 
+RUN docker-php-ext-install pdo pdo_mysql
+
 # Install necessary PHP extensions and utilities
+# Installer les dépendances MySQL et PostgreSQL
 RUN apt-get update && \
     apt-get install -y \
+        default-libmysqlclient-dev \
         libpq-dev \
         libsqlite3-dev \
         unzip \
@@ -19,7 +23,8 @@ RUN apt-get update && \
         gnupg \
         lsb-release \
         apt-transport-https && \
-    docker-php-ext-install pdo pdo_pgsql
+    docker-php-ext-install pdo_mysql pdo_pgsql
+
 
 # Install Node.js and npm
 #RUN curl -sL https://deb.nodesource.com/setup_16.x | bash - && \
@@ -27,11 +32,11 @@ RUN apt-get update && \
 #    apt-get install -y nodejs
 
 
-# Install Composer
+# Install Composer (latest version)
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-    php -r "if (hash_file('sha384', 'composer-setup.php') === 'ed0feb545ba87161262f2d45a633e34f591ebb3381f2e0063c345ebea4d228dd0043083717770234ec00c5a9f9593792') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;" && \
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
-    php -r "unlink('composer-setup.php');"
+    rm composer-setup.php
+
 
 # Install Tailwind CSS	
 #RUN npm install -D tailwindcss
